@@ -1,4 +1,4 @@
-"""Offline, deterministic roles. The workflow never receives evaluation gold."""
+"""Lexical retrieval and bounded handoffs; the workflow never sees gold."""
 import re
 from dataclasses import dataclass
 
@@ -65,7 +65,7 @@ class Verifier:
         return True, "entity, field, source status and literal claim check passed"
 
 
-def execute(question, retriever, strategy, retries=1):
+def execute(question, retriever, strategy, retries=1, roles=None):
     if strategy not in ("baseline", "verify", "handoff"):
         raise ValueError("unknown strategy")
     if not isinstance(retries, int) or not 0 <= retries <= 2:
@@ -76,14 +76,17 @@ def execute(question, retriever, strategy, retries=1):
     ]}]
     max_drafts = 1 + retries if strategy == "handoff" else 1
     for index, (_, doc) in enumerate(ranked[:max_drafts]):
-        draft = Writer.draft(doc)
-        trace.append({"role": "writer", "event": "draft", "attempt": index + 1, **draft})
+        draft, writer_meta = (Writer.draft(doc), {}) if roles is None else roles.draft(question, doc)
+        next_possible = index + 1 < min(max_drafts, len(ranked))
+        event = "draft" if draft["answer"] is not None else ("retry" if next_possible else "abstain")
+        trace.append({"role": "writer", "event": event, "attempt": index + 1, **draft, **writer_meta})
         if strategy == "baseline":
             return {**draft, "trace": trace, "role_calls": len(trace)}
-        passed, reason = Verifier.check(question, draft, doc)
-        next_possible = index + 1 < min(max_drafts, len(ranked))
+        if draft["answer"] is None:
+            continue
+        passed, reason, verifier_meta = (*Verifier.check(question, draft, doc), {}) if roles is None else roles.check(question, draft, doc)
         decision = "accept" if passed else ("retry" if next_possible else "abstain")
-        trace.append({"role": "verifier", "event": decision, "attempt": index + 1, "reason": reason})
+        trace.append({"role": "verifier", "event": decision, "attempt": index + 1, "reason": reason, **verifier_meta})
         if passed:
             return {**draft, "trace": trace, "role_calls": len(trace)}
     return {"answer": None, "citations": [], "trace": trace, "role_calls": len(trace)}
