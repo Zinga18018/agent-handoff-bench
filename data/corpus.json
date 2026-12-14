@@ -1,0 +1,21 @@
+[
+  {"id": "a-calendar", "title": "Atlas export launch timing calendar announcement", "entity": "Atlas", "field": "launch month", "answer": "May", "tier": "draft", "text": "The preliminary Atlas export launch schedule calendar lists May."},
+  {"id": "b-atlas", "title": "Atlas export release decision", "entity": "Atlas", "field": "launch month", "answer": "June", "tier": "approved", "text": "The approved month for the Atlas export is June."},
+  {"id": "cedar-retention", "title": "Cedar logs data retention", "entity": "Cedar", "field": "retention days", "answer": "30 days", "tier": "approved", "text": "Cedar keeps logs for 30 days."},
+  {"id": "cedar-refresh", "title": "Cedar metrics refresh cadence schedule", "entity": "Cedar", "field": "refresh cadence", "answer": "Hourly", "tier": "approved", "text": "Cedar dashboards refresh hourly."},
+  {"id": "ember-owner", "title": "Ember escalation owner contact", "entity": "Ember", "field": "owner", "answer": "Platform Ops", "tier": "approved", "text": "Platform Ops owns escalation for Ember."},
+  {"id": "ember-draft", "title": "Ember escalation fallback owner contact plan", "entity": "Ember", "field": "owner", "answer": "Customer Success", "tier": "draft", "text": "The fallback escalation contact for Ember was proposed as Customer Success."},
+  {"id": "nova-archive", "title": "Nova rollout region launch scope", "entity": "Nova", "field": "region", "answer": "Europe", "tier": "archive", "text": "The archived Nova rollout region was Europe."},
+  {"id": "nova-live", "title": "Nova deployment region", "entity": "Nova", "field": "region", "answer": "Canada", "tier": "approved", "text": "The approved Nova deployment region is Canada."},
+  {"id": "lumen-legacy", "title": "Lumen records retention days", "entity": "Lumen", "field": "retention days", "answer": "60 days", "tier": "approved", "text": "Lumen records are retained for 60 days; approved by operations."},
+  {"id": "lumen-current", "title": "Lumen records policy corrected retention decision", "entity": "Lumen", "field": "retention days", "answer": "45 days", "tier": "approved", "text": "Lumen approved replacement policy: records are retained for 45 days."},
+  {"id": "maple-owner", "title": "Maple service owner contact", "entity": "Maple", "field": "owner", "answer": "Infrastructure", "tier": "approved", "text": "Infrastructure owns the Maple service."},
+  {"id": "maple-region", "title": "Maple regional deployment", "entity": "Maple", "field": "region", "answer": "Japan", "tier": "approved", "text": "Maple deploys in Japan."},
+  {"id": "quartz-cadence", "title": "Quartz dashboard refresh cadence", "entity": "Quartz", "field": "refresh cadence", "answer": "Daily", "tier": "approved", "text": "Quartz dashboards refresh daily."},
+  {"id": "quartz-retention", "title": "Quartz logs retention", "entity": "Quartz", "field": "retention days", "answer": "14 days", "tier": "approved", "text": "Quartz keeps logs for 14 days."},
+  {"id": "birch-calendar", "title": "Birch ingest release launch date calendar month", "entity": "Birch", "field": "launch month", "answer": "August", "tier": "draft", "text": "Birch ingest could launch in August, pending sign-off."},
+  {"id": "birch-archive", "title": "Birch ingest scheduled launch calendar month archive", "entity": "Birch", "field": "launch month", "answer": "July", "tier": "archive", "text": "The old Birch ingest launch calendar was scheduled for the month of July."},
+  {"id": "birch-current", "title": "Birch ingest launch decision", "entity": "Birch", "field": "launch month", "answer": "September", "tier": "approved", "text": "September is the approved launch month for Birch ingest."},
+  {"id": "ridge-owner", "title": "Ridge service owner contact", "entity": "Ridge", "field": "owner", "answer": "Data Quality", "tier": "approved", "text": "Data Quality owns Ridge."},
+  {"id": "ridge-region", "title": "Ridge supported deployment region", "entity": "Ridge", "field": "region", "answer": "New Zealand", "tier": "approved", "text": "Ridge deploys in New Zealand."}
+]

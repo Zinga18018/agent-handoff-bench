@@ -1,0 +1,14 @@
+[
+  {"id": "T01", "question": "What is the Cedar metrics refresh cadence?", "answer": "Hourly", "sources": ["cedar-refresh"], "slice": "direct"},
+  {"id": "T02", "question": "Which region is in scope for the Nova rollout?", "answer": "Canada", "sources": ["nova-live"], "slice": "distractor"},
+  {"id": "T03", "question": "Who is the Maple service owner?", "answer": "Infrastructure", "sources": ["maple-owner"], "slice": "direct"},
+  {"id": "T04", "question": "How many days is Quartz log retention?", "answer": "14 days", "sources": ["quartz-retention"], "slice": "direct"},
+  {"id": "T05", "question": "When is the Cedar launch month?", "answer": null, "sources": [], "slice": "unanswerable"},
+  {"id": "T06", "question": "What is the Atlas deployment region?", "answer": null, "sources": [], "slice": "unanswerable"},
+  {"id": "T07", "question": "Who is the escalation contact in the Ember fallback plan?", "answer": "Platform Ops", "sources": ["ember-owner"], "slice": "distractor"},
+  {"id": "T08", "question": "How many retention days apply to Lumen records?", "answer": "45 days", "sources": ["lumen-current"], "slice": "conflicting-approved"},
+  {"id": "T09", "question": "Which calendar month is Birch ingest scheduled to launch?", "answer": "September", "sources": ["birch-current"], "slice": "budget-limit"},
+  {"id": "T10", "question": "What region is Maple deployed in?", "answer": "Japan", "sources": ["maple-region"], "slice": "direct"},
+  {"id": "T11", "question": "Who is the Quartz service owner?", "answer": null, "sources": [], "slice": "unanswerable"},
+  {"id": "T12", "question": "What is the Ridge supported deployment region?", "answer": "New Zealand", "sources": ["ridge-region"], "slice": "direct"}
+]

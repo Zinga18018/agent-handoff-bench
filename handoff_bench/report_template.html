@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Handoff Bench</title>
+<style>
+:root{--ink:#18281f;--line:#ced8c6;--base:#f4f7ed;--card:#fbfcf7;--green:#286041;--muted:#54665a;--mint:#e2eddb;--error:#902f25;color:var(--ink);background:var(--base);font:15px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:23px clamp(14px,4vw,38px) 36px}h1,h2,h3,p{margin:0}h1{font-size:clamp(40px,7.4vw,83px);line-height:.98;letter-spacing:-.074em;margin:10px 0 16px}h2{font-size:24px;letter-spacing:-.034em}h3{font-size:16px}.label,small,code{font-family:ui-monospace,monospace}.label{font-size:11px;color:var(--green);text-transform:uppercase;font-weight:700;letter-spacing:.12em}header{border-bottom:1px solid var(--line);padding-bottom:10px;display:flex;justify-content:space-between;gap:10px}.hero{padding:30px 0 22px}.hero p{max-width:66ch;color:var(--muted)}.choices{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0}.choices label{display:grid;gap:3px;font-size:12px;font-weight:700}.choices select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid #8b9f8e;background:var(--card);color:var(--ink);max-width:100%}select:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}.panel{border:1px solid var(--line);background:var(--card);padding:clamp(12px,2vw,20px);border-radius:13px;margin:12px 0}.summary{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px;font-size:14px}td,th{text-align:right;padding:7px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}thead{color:var(--muted)}tbody tr:last-child{background:var(--mint)}.annotation,.muted{color:var(--muted)}.annotation{margin:8px 0;font-size:13px}.question{margin:10px 0 0;font-size:18px;font-weight:650;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.trace{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}.trace ol{padding-left:19px;font-size:13px}.trace li{margin:7px 0;overflow-wrap:anywhere}.result{min-height:60px}.chip{display:inline-block;margin:5px 0;font:11px ui-monospace,monospace;padding:4px 7px;background:var(--mint);border-radius:6px}.chip.unsupported{color:var(--error);background:#f7e4dd}.chip.missed_answer{background:#f7eed3}.evidence{margin:10px 0;font-size:13px;overflow-wrap:anywhere}.evidence summary{cursor:pointer}.evidence p{margin:5px 0}.key{color:var(--green);font-size:12px;text-transform:uppercase;font-weight:700}.notes{margin-top:15px;max-width:80ch}.notes p{margin:6px 0}.warn{color:var(--error)}@media(max-width:740px){.grid{grid-template-columns:1fr}.hero{padding-top:22px}}
+</style>
+<main>
+<header><div class="label">Research systems / evaluation</div><div class="label">Offline replay</div></header>
+<section class="hero"><div class="label">A small benchmark with visible failures</div><h1>Agent Handoff Bench</h1><p>Three workflows answer the same questions from a fictional knowledge base. Inspect where a verifier blocks a bad answer, when retrying helps, and where both approaches still fail.</p></section>
+<div class="choices" aria-label="Evaluation controls">
+<label for="split">Fixture split<select id="split"><option value="test">Test (12 cases)</option><option value="dev">Dev (4 cases)</option></select></label>
+<label for="cap">Handoff retry cap<select id="cap"><option>0</option><option selected>1</option><option>2</option></select></label>
+<label for="case">Inspect a case<select id="case"></select></label>
+</div>
+<section class="panel" aria-labelledby="score-title">
+<h2 id="score-title">Same questions. Different controls.</h2>
+<div class="summary" tabindex="0" aria-label="Scrollable score table"><table>
+<thead><tr><th>Strategy</th><th>Supported</th><th>Unsupported</th><th>Correct abstain</th><th>Missed</th><th>Roles / q</th></tr></thead><tbody id="scores"></tbody>
+</table></div>
+<p class="annotation" id="metrics"></p>
+</section>
+<section class="panel" aria-labelledby="trace-title">
+<div class="label">Case trace</div><h2 id="trace-title">What each role saw and did</h2>
+<p id="question" class="question"></p><p id="gold" class="annotation"></p>
+<div class="grid" id="traces"></div>
+<details class="evidence"><summary>Read the source documents</summary><div id="sources"></div></details>
+</section>
+<section class="notes"><h2>How this eval works</h2><p>Each answer is checked against a separately stored expected value and cited source ID. An abstention is good only if the question had no supported answer. The scorer does not reuse the verifier's decision.</p><p class="annotation">This page replays results computed by offline Python. The roles are deterministic rules, not live LLMs. Role calls count internal steps, not API calls, elapsed time, or money. Dev and test prompts share an authored synthetic corpus; results do not establish performance on real data.</p></section>
+</main>
+<script type="application/json" id="payload">__REPORT_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id);
+const variant={baseline:'First result',verify:'Verify only',handoff:'Verify + retry'};
+const outcome={supported:'Supported',unsupported:'Unsupported answer',correct_abstain:'Correct abstention',missed_answer:'Missed answer'};
+function add(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text??'';if(cls)el.className=cls;parent.append(el);return el}
+function fillCases(){
+  const cases=data[$('split').value][0].strategies.baseline.cases;
+  $('case').replaceChildren();
+  for(const row of cases){const opt=add($('case'),'option',row.id+' · '+row.slice);opt.value=row.id}
+  if($('split').value==='test')$('case').value='T02';
+}
+function render(){
+  const report=data[$('split').value][$('cap').value], selected=$('case').value;
+  const scores=$('scores'), traces=$('traces'), sources=$('sources');
+  scores.replaceChildren();traces.replaceChildren();sources.replaceChildren();
+  const cases=Object.entries(report.strategies).map(([key,run])=>{
+    const s=run.summary,tr=add(scores,'tr');
+    const title=add(tr,'th',variant[key]);title.scope='row';
+    for(const v of [s.supported,s.unsupported,s.correct_abstain,s.missed_answer,s.mean_role_calls.toFixed(2)])add(tr,'td',v);
+    return [key,run.cases.find(row=>row.id===selected)];
+  });
+  const summary=report.strategies.handoff.summary;
+  $('metrics').textContent='Handoff: '+summary.answered+' answers across '+summary.n+' cases · '+ Math.round(summary.answered_precision*100)+'% of answered cases are supported by the gold evidence.';
+  const first=cases[0][1], ids=new Set(first.gold.sources);
+  $('question').textContent=first.question;
+  $('gold').textContent='Expected: '+(first.gold.answer??'Abstain; no approved answer')+(first.gold.sources.length?' · '+first.gold.sources.join(', '):'');
+  for(const [key,row] of cases){
+    const result=row.result, box=add(traces,'article','','trace');
+    add(box,'h3',variant[key]);
+    const resultBox=add(box,'div','','result');
+    add(resultBox,'span',outcome[row.outcome],'chip '+row.outcome);
+    add(resultBox,'div',result.answer??'Abstained');
+    const list=add(box,'ol');
+    for(const step of result.trace){
+      if(step.candidates)step.candidates.forEach(item=>ids.add(item.source));
+      const li=add(list,'li');
+      add(li,'strong',step.role+' · '+step.event);
+      let desc=step.reason || (step.answer ? step.answer+' ['+step.citations.join(', ')+']' :
+                  step.candidates.map(i=>i.source+' ('+i.score+')').join(', '));
+      add(li,'div',desc,'muted');
+    }
+  }
+  for(const id of ids){
+    const d=data.documents[id];
+    add(sources,'p',id+' · '+d.tier+' · '+d.text);
+  }
+}
+$('split').addEventListener('change',()=>{fillCases();render()});
+$('cap').addEventListener('change',render);
+$('case').addEventListener('change',render);
+fillCases();render();
+</script>
+</html>

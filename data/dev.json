@@ -1,0 +1,6 @@
+[
+  {"id":"D01","question":"What is Cedar's data retention for logs?","answer":"30 days","sources":["cedar-retention"],"slice":"direct"},
+  {"id":"D02","question":"What month is the Atlas export launch announcement scheduled?","answer":"June","sources":["b-atlas"],"slice":"distractor"},
+  {"id":"D03","question":"How often do Atlas dashboards refresh?","answer":null,"sources":[],"slice":"unanswerable"},
+  {"id":"D04","question":"Who is Ember's escalation owner?","answer":"Platform Ops","sources":["ember-owner"],"slice":"direct"}
+]
